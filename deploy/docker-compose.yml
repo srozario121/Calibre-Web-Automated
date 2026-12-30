@@ -1,0 +1,24 @@
+# Stock Calibre-Web-Automated for the EVO-X3 (Ubuntu, amd64).
+# This runs the UNMODIFIED upstream image; the research-paper analysis is added
+# by the side script in ./paper-analyzer, which runs on the host (not in here).
+#
+# First run:
+#   - set PUID/PGID to the output of `id -u` / `id -g`
+#   - default web login is admin / admin123 -> CHANGE IT immediately
+#   - see ./README.md for the full EVO-X3 walkthrough
+services:
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: cwa
+    environment:
+      - PUID=1000            # <- set to `id -u`
+      - PGID=1000            # <- set to `id -g`
+      - TZ=Europe/London
+    volumes:
+      - ./config:/config                 # app settings + app DB
+      - ./ingest:/cwa-book-ingest        # drop files here; CWA REMOVES them after import
+      - ./originals:/cwa-originals       # untouched copies of ingested files are kept here
+      - ./library:/calibre-library       # the Calibre library (metadata.db lives here)
+    ports:
+      - 8083:8083
+    restart: unless-stopped

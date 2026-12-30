@@ -1,0 +1,22 @@
+# systemd unit for the paper-analyzer loop on the EVO-X3.
+# Install:
+#   sudo cp paper-analyzer.service /etc/systemd/system/
+#   sudo cp paper-analyzer.env   /etc/paper-analyzer.env   # edit first (see README)
+#   sudo systemctl daemon-reload && sudo systemctl enable --now paper-analyzer
+# Logs: journalctl -u paper-analyzer -f
+[Unit]
+Description=Calibre paper analyzer (PDF -> LLM analysis -> #analysis column)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# run as the same user that owns the library files (matches PUID/PGID in compose)
+User=%i
+EnvironmentFile=/etc/paper-analyzer.env
+ExecStart=/usr/bin/python3 /opt/paper-analyzer/analyze.py
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
